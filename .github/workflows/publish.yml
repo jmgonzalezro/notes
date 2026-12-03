@@ -26,7 +26,7 @@ jobs:
 
       - name: Transformar artículos publicados
         run: |
-          python3 -c "import yaml" 2>/dev/null || python3 -m pip install --quiet pyyaml
+          python3 -c "import yaml" 2>/dev/null || python3 -m pip install --quiet --break-system-packages pyyaml
           python3 tools/build_posts.py --out dist
           ls -la dist/
 
@@ -36,6 +36,10 @@ jobs:
           repository: jmgonzalezro/personal_site
           token: ${{ secrets.WEB_REPO_TOKEN }}
           path: web
+          ref: main
+          # Historial completo: deploy.sh compara contra el SHA anterior para
+          # subir solo los cambios y detectar borrados.
+          fetch-depth: 0
 
       # deploy.sh usa este SHA para subir solo los cambios; sin él haría
       # sincronización completa en cada ejecución. Lo cachéamos entre runs.

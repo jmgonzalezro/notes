@@ -26,7 +26,7 @@ import argparse
 import re
 import shutil
 import sys
-from datetime import date, datetime
+from datetime import datetime
 from pathlib import Path
 
 try:
@@ -66,12 +66,6 @@ def split_frontmatter(text: str) -> tuple[dict, str]:
     except yaml.YAMLError:
         meta = None
     return (meta if isinstance(meta, dict) else {}), text[m.end():]
-
-
-def as_date_str(value):
-    if isinstance(value, datetime):
-        value = value.date()
-    return value.isoformat() if isinstance(value, date) else value
 
 
 # ------------------------------------------------------------------ índice
@@ -260,8 +254,10 @@ def main() -> None:
         title = str(meta.get("title") or path.stem)
         name = sanitize(title) + ".md"
         if name in seen:
-            print(f"AVISO: {path.name} y {seen[name]} comparten nombre "
-                  f"de post ({name}): se queda con el último.", file=sys.stderr)
+            sys.exit(
+                f"ERROR: {path.name} y {seen[name]} generan el mismo post "
+                f"({name}). Cambia el título de uno de los dos."
+            )
         seen[name] = path.name
 
         body = drop_dup_h1(convert_body(body, index), title)
