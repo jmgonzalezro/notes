@@ -12,6 +12,6 @@ Ejemplo de artículo. Para publicarlo en la web, cambia `publish: false` por
 
 ## Pasos
 
-1. Crear: `<leader>zn` dentro de `articulos/` (o `zk new --dir articulos "Título"`).
+1. Crear: `<leader>zn` dentro de `articulos/` (o `zk new articulos -t "Título"`).
 2. Escribir con enlaces a otras notas: [[bienvenida]].
 3. Publicar: `publish: true` + `git push`.

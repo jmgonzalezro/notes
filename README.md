@@ -21,7 +21,7 @@ tools/       scripts de publicación
 ## Comandos CLI
 
 ```sh
-zk new "Título"        # crear nota
+zk new notas -t "Título" # crear nota en notas/
 zk daily               # abrir la nota de hoy (alias configurado)
 zk edit --interactive  # buscar y editar con fzf
 zk list                # listar notas

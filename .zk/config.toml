@@ -1,8 +1,6 @@
 # Configuración del cuaderno zk — https://zk-org.github.io/zk/config/
 # zk detecta el cuaderno porque este archivo vive en .zk/config.toml
-
-[notebook]
-dir = "~/notes"
+# (el directorio NO se declara aquí: zk lo deduce de la ruta de este archivo)
 
 [note]
 language = "es"

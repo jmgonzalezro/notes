@@ -4,6 +4,6 @@ date: {{format-date now '%Y-%m-%d'}}
 tags: [diario]
 ---
 
-# {{format-date now 'long'}}
+# {{format-date now '%d/%m/%Y'}}
 
 {{content}}
