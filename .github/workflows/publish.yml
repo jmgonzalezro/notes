@@ -1,0 +1,44 @@
+name: Publicar artículos
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'articulos/**'
+  workflow_dispatch:
+
+jobs:
+  recopilar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Recopilar artículos con publish: true
+        run: bash tools/collect-published.sh
+
+      - name: Listar publicados
+        run: ls -la dist/ || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: articulos-publicados
+          path: dist/
+          if-no-files-found: ignore
+
+  # Paso de despliegue: activar cuando se defina el stack de la web personal.
+  # Ejemplo (Hugo en otro repo, vía workflow_dispatch + PAT):
+  #
+  # desplegar:
+  #   needs: recopilar
+  #   if: github.event_name == 'push'
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - uses: actions/download-artifact@v4
+  #       with:
+  #         name: articulos-publicados
+  #         path: articulos
+  #     - name: Push al repo de la web
+  #       run: |
+  #         git clone https://x-access-token:${{ secrets.WEB_REPO_TOKEN }}@github.com/jmgonzalezro/web.git
+  #         cp articulos/*.md web/content/articulos/
+  #         cd web && git add . && git commit -m "sync: artículos" && git push

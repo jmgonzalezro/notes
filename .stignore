@@ -1,0 +1,8 @@
+# Patrones de exclusión de Syncthing (un dispositivo los lee de este archivo)
+.git
+.zk/*.db*
+.obsidian/workspace*.json
+.obsidian/cache
+.obsidian/trash
+dist
+*.swp

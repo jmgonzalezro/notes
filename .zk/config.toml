@@ -1,0 +1,55 @@
+# Configuración del cuaderno zk — https://zk-org.github.io/zk/config/
+# zk detecta el cuaderno porque este archivo vive en .zk/config.toml
+
+[notebook]
+dir = "~/notes"
+
+[note]
+language = "es"
+default-title = "Sin título"
+filename = "{{id}}-{{slug title}}"
+extension = "md"
+template = "default.md"
+id-charset = "hex"
+id-length = 8
+id-case = "lower"
+
+# Notas del día: una por fecha en diario/
+[group.diario]
+paths = ["diario"]
+
+[group.diario.note]
+filename = "{{format-date now '%Y-%m-%d'}}"
+template = "diario.md"
+
+# Artículos para la web: nombre limpio (slug) para URLs bonitas
+[group.articulos]
+paths = ["articulos"]
+
+[group.articulos.note]
+filename = "{{slug title}}"
+template = "articulo.md"
+
+[format.markdown]
+link-format = "wiki"          # enlaces [[...]] estilo Obsidian
+link-drop-extension = true
+hashtags = true
+
+[tool]
+editor = "nvim"
+
+[filter]
+recents = "--sort created- --created-after 'last two weeks'"
+
+[alias]
+# Nota del día desde cualquier punto del cuaderno
+daily = 'zk new --no-input "$ZK_NOTEBOOK_DIR/diario"'
+# Editar la nota modificada más recientemente
+edlast = 'zk edit --limit 1 --sort modified- $@'
+# Abrir una nota al azar
+lucky = 'zk list --quiet --format full --sort random --limit 1'
+
+[lsp.diagnostics]
+wiki-title = "hint"
+dead-link = "error"
+missing-backlink = { level = "warning", position = "bottom" }

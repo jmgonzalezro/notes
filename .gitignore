@@ -1,0 +1,13 @@
+# Índice de zk (se regenera solo con `zk index`)
+.zk/*.db*
+.zk/*.db-journal
+
+# Workspace de Obsidian (cambia mucho: genera conflictos de sync)
+.obsidian/workspace*.json
+.obsidian/cache
+.obsidian/trash
+
+# Sistema / editores
+.DS_Store
+*.swp
+*~
