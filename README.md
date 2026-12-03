@@ -47,12 +47,42 @@ zk index               # reindexar tras cambios externos
 
 ## Publicación
 
-1. Escribe el artículo en `articulos/` (`zk new` desde ese directorio usa la plantilla con `publish: false`).
-2. Cuando esté listo: cambia `publish: true` en el frontmatter.
-3. Haz push a GitHub: la action recopila los artículos publicados en un artefacto.
+1. Escribe el artículo en `articulos/` (`<leader>za` o `zk new` desde ese
+   directorio: la plantilla ya lleva `publish: false`).
+2. Cuando esté listo: cambia a `publish: true` en el frontmatter.
+3. `git push`: GitHub Actions lo transforma en post de la web y lo despliega.
 
-> El paso de despliegue a la web se configura cuando se defina el stack del sitio
-> (ver `.github/workflows/publish.yml`).
+Qué hace la action (`.github/workflows/publish.yml`):
+
+- `tools/build_posts.py` genera un post por artículo publicado con frontmatter
+  `title`, `date` y la marca `source: notes`.
+- Resuelve los enlaces del cuaderno: `[[otro-artículo-publicado]]` se convierte
+  en enlace real a `/posts/...`; los enlaces a notas no publicadas quedan como
+  texto plano. El código entre ` ``` ` o `` ` `` se copia tal cual.
+- Sincroniza con `personal_site/posts/`: añade/actualiza los publicados y
+  **retira** los que dejen de tener `publish: true`. Nunca toca los posts
+  escritos a mano (los distingue por la marca `source: notes`).
+- Ejecuta tu `deploy.sh` (commit + push + subida a PythonAnywhere + recarga).
+
+### Secrets necesarios (solo la primera vez)
+
+En el repo `notes` → Settings → Secrets and variables → Actions:
+
+| Secret | Valor |
+|---|---|
+| `WEB_REPO_TOKEN` | PAT de GitHub con permiso *Contents: read/write* sobre `personal_site` |
+| `PA_USERNAME` | Tu usuario de PythonAnywhere (el de `.env`) |
+| `PA_TOKEN` | Tu token de API de PythonAnywhere (el de `.env`) |
+
+Opcionales como *variables* (no secrets): `PA_DOMAIN` y `PA_DIR` para saltar
+el autodescubrimiento de `deploy.sh`.
+
+### Probar sin push
+
+```sh
+python3 tools/build_posts.py --out dist            # solo transforma
+python3 tools/build_posts.py --out dist --sync ../projects/personal_site/posts
+```
 
 ## Móvil
 

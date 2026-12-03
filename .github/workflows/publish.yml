@@ -63,4 +63,4 @@ jobs:
           PA_TOKEN: ${{ secrets.PA_TOKEN }}
           PA_DOMAIN: ${{ vars.PA_DOMAIN }}
           PA_DIR: ${{ vars.PA_DIR }}
-        run: ./scripts/deploy.sh "sync: artículos desde notes@${GITHUB_SHA::7}"
+        run: './scripts/deploy.sh "sync: artículos desde notes@${GITHUB_SHA::7}"'
