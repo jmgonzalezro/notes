@@ -11,3 +11,6 @@
 .DS_Store
 *.swp
 *~
+
+# Salida de build_posts.py (se regenera en cada publicación)
+dist/
