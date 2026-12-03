@@ -5,40 +5,62 @@ on:
     branches: [main, master]
     paths:
       - 'articulos/**'
+      - 'tools/**'
+      - '.github/workflows/publish.yml'
   workflow_dispatch:
 
+# Una publicación a la vez: si llegan varios pushes, esperan en cola.
+concurrency:
+  group: publicar-web
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
 jobs:
-  recopilar:
+  publicar:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout del cuaderno
+        uses: actions/checkout@v4
 
-      - name: "Recopilar artículos con publish: true"
-        run: bash tools/collect-published.sh
+      - name: Transformar artículos publicados
+        run: |
+          python3 -c "import yaml" 2>/dev/null || python3 -m pip install --quiet pyyaml
+          python3 tools/build_posts.py --out dist
+          ls -la dist/
 
-      - name: Listar publicados
-        run: ls -la dist/ || true
-
-      - uses: actions/upload-artifact@v4
+      - name: Checkout de la web
+        uses: actions/checkout@v4
         with:
-          name: articulos-publicados
-          path: dist/
-          if-no-files-found: ignore
+          repository: jmgonzalezro/personal_site
+          token: ${{ secrets.WEB_REPO_TOKEN }}
+          path: web
 
-  # Paso de despliegue: activar cuando se defina el stack de la web personal.
-  # Ejemplo (Hugo en otro repo, vía workflow_dispatch + PAT):
-  #
-  # desplegar:
-  #   needs: recopilar
-  #   if: github.event_name == 'push'
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - uses: actions/download-artifact@v4
-  #       with:
-  #         name: articulos-publicados
-  #         path: articulos
-  #     - name: Push al repo de la web
-  #       run: |
-  #         git clone https://x-access-token:${{ secrets.WEB_REPO_TOKEN }}@github.com/jmgonzalezro/web.git
-  #         cp articulos/*.md web/content/articulos/
-  #         cd web && git add . && git commit -m "sync: artículos" && git push
+      # deploy.sh usa este SHA para subir solo los cambios; sin él haría
+      # sincronización completa en cada ejecución. Lo cachéamos entre runs.
+      - name: Restaurar SHA del último despliegue
+        uses: actions/cache@v4
+        with:
+          path: web/.deploy_last_sha
+          key: deploy-sha-${{ github.run_id }}
+          restore-keys: deploy-sha-
+      - name: Asegurar presencia del SHA
+        run: touch web/.deploy_last_sha
+
+      - name: Sincronizar posts (altas, bajas y despublicados)
+        run: python3 tools/build_posts.py --out dist --sync web/posts
+
+      - name: Configurar identidad git
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Desplegar a PythonAnywhere
+        working-directory: web
+        env:
+          PA_USERNAME: ${{ secrets.PA_USERNAME }}
+          PA_TOKEN: ${{ secrets.PA_TOKEN }}
+          PA_DOMAIN: ${{ vars.PA_DOMAIN }}
+          PA_DIR: ${{ vars.PA_DIR }}
+        run: ./scripts/deploy.sh "sync: artículos desde notes@${GITHUB_SHA::7}"
