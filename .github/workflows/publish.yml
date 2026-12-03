@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Recopilar artículos con publish: true
+      - name: "Recopilar artículos con publish: true"
         run: bash tools/collect-published.sh
 
       - name: Listar publicados
